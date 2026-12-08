@@ -1,0 +1,310 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom AI | My Cart</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f7f9f6;
+            color: #344438;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 950px;
+            margin: auto;
+        }
+
+        h1 {
+            text-align: center;
+            color: #52745a;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #888;
+            margin-bottom: 35px;
+        }
+
+        .cart-box {
+            background: white;
+            padding: 25px;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 20px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-name {
+            font-size: 17px;
+            font-weight: bold;
+        }
+
+        .item-price {
+            color: #777;
+            margin-top: 7px;
+        }
+
+        .quantity {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .quantity button {
+            width: 32px;
+            height: 32px;
+            border: none;
+            border-radius: 8px;
+            background: #e8f0e7;
+            color: #52745a;
+            font-size: 20px;
+            cursor: pointer;
+        }
+
+        .quantity button:hover {
+            background: #52745a;
+            color: white;
+        }
+
+        .subtotal {
+            font-weight: bold;
+            min-width: 100px;
+            text-align: right;
+        }
+
+        .remove {
+            border: none;
+            background: none;
+            color: #d45b65;
+            cursor: pointer;
+            margin-top: 8px;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 25px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .actions {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .actions a {
+            text-decoration: none;
+            padding: 13px 22px;
+            border-radius: 9px;
+            font-size: 15px;
+            text-align: center;
+        }
+
+        .continue {
+            background: #e8f0e7;
+            color: #52745a;
+        }
+
+        .checkout {
+            background: #52745a;
+            color: white;
+        }
+
+        .checkout:hover {
+            background: #405c47;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 50px 10px;
+            color: #888;
+        }
+
+        @media (max-width: 600px) {
+            .cart-item {
+                flex-wrap: wrap;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h1>My Shopping Cart</h1>
+    <p class="subtitle">Your favorite flowers are waiting for you 🌷</p>
+
+    <div class="cart-box">
+
+        <div id="cartItems"></div>
+
+        <div id="cartSummary" style="display:none;">
+
+            <div class="total">
+                <span>Total</span>
+                <span id="totalPrice">OMR 0.000</span>
+            </div>
+
+            <div class="actions">
+
+                <a href="{{ url_for('home') }}#shop" class="continue">
+                    Continue Shopping
+                </a>
+
+                <a href="{{ url_for('checkout') }}" class="checkout">
+                    Checkout
+                </a>
+
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script>
+
+    function getCart() {
+        return JSON.parse(localStorage.getItem("bloomCart")) || [];
+    }
+
+    function saveCart(cart) {
+        localStorage.setItem("bloomCart", JSON.stringify(cart));
+    }
+
+    function displayCart() {
+
+        const cart = getCart();
+        const cartItems = document.getElementById("cartItems");
+        const summary = document.getElementById("cartSummary");
+
+        if (cart.length === 0) {
+
+            cartItems.innerHTML = `
+                <div class="empty">
+                    <h2>Your cart is empty 🌸</h2>
+                    <p>Add some beautiful flowers to get started.</p>
+                </div>
+            `;
+
+            summary.style.display = "none";
+            return;
+        }
+
+        summary.style.display = "block";
+
+        let total = 0;
+
+        cartItems.innerHTML = cart.map((item, index) => {
+
+            const quantity = Math.max(1, Number(item.quantity) || 1);
+            const price = Number(item.price) || 0;
+            const subtotal = price * quantity;
+
+            total += subtotal;
+
+            return `
+                <div class="cart-item">
+
+                    <div>
+                        <div class="item-name">
+                            ${escapeHTML(item.name)}
+                        </div>
+
+                        <div class="item-price">
+                            OMR ${price.toFixed(3)} each
+                        </div>
+
+                        <button class="remove" onclick="removeItem(${index})">
+                            Remove
+                        </button>
+                    </div>
+
+                    <div class="quantity">
+                        <button onclick="changeQuantity(${index}, -1)">−</button>
+                        <span>${quantity}</span>
+                        <button onclick="changeQuantity(${index}, 1)">+</button>
+                    </div>
+
+                    <div class="subtotal">
+                        OMR ${subtotal.toFixed(3)}
+                    </div>
+
+                </div>
+            `;
+
+        }).join("");
+
+        document.getElementById("totalPrice").textContent =
+            "OMR " + total.toFixed(3);
+    }
+
+    function changeQuantity(index, amount) {
+
+        const cart = getCart();
+
+        if (!cart[index]) return;
+
+        cart[index].quantity = Math.max(
+            1,
+            (Number(cart[index].quantity) || 1) + amount
+        );
+
+        saveCart(cart);
+        displayCart();
+    }
+
+    function removeItem(index) {
+
+        const cart = getCart();
+
+        cart.splice(index, 1);
+
+        saveCart(cart);
+        displayCart();
+    }
+
+    function escapeHTML(value) {
+
+        return String(value).replace(/[&<>"']/g, char => ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#039;"
+        })[char]);
+
+    }
+
+    displayCart();
+
+</script>
+
+</body>
+</html>

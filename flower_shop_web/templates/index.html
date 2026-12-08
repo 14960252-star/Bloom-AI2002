@@ -1,0 +1,728 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    |||
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom AI | Smart Flower Shop</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 90px;
+        }
+
+        .shop-tools {
+            margin: 25px 0 35px;
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+
+        .shop-search {
+            width: min(420px, 100%);
+            padding: 13px 18px;
+            border: 1px solid #dce5d9;
+            border-radius: 30px;
+            outline: none;
+            font-size: 15px;
+        }
+
+        .shop-filter {
+            padding: 12px 20px;
+            border: 1px solid #dce5d9;
+            border-radius: 25px;
+            background: white;
+            color: #52745a;
+            cursor: pointer;
+        }
+
+        .shop-filter.active,
+        .shop-filter:hover {
+            background: #52745a;
+            color: white;
+        }
+
+        .shop-section .flower-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .shop-section .flower-card {
+            overflow: hidden;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(0,0,0,.06);
+            transition: .3s;
+        }
+
+        .shop-section .flower-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .shop-section .flower-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .flower-card-info {
+            padding: 18px;
+        }
+
+        .flower-card-info h3 {
+            color: #52745a;
+            margin-bottom: 8px;
+        }
+
+        .flower-card-info p {
+            color: #777;
+            font-size: 14px;
+            min-height: 40px;
+        }
+
+        .flower-price {
+            color: #9370a0;
+            font-size: 19px;
+            font-weight: bold;
+            margin: 12px 0;
+        }
+
+        .flower-tag {
+            display: inline-block;
+            background: #eef3eb;
+            color: #52745a;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .shop-add-button {
+            width: 100%;
+            padding: 11px;
+            border: none;
+            border-radius: 25px;
+            background: #52745a;
+            color: white;
+            cursor: pointer;
+        }
+
+        .shop-add-button:hover {
+            background: #405d47;
+        }
+
+        .shop-cart-message {
+            text-align: center;
+            color: #52745a;
+            margin-top: 18px;
+            font-weight: bold;
+        }
+
+        .shop-count {
+            color: #9370a0;
+            font-weight: bold;
+        }
+
+        .cart-link {
+            text-decoration: none;
+            color: #52745a;
+            font-weight: bold;
+            padding: 10px 15px;
+            border: 1px solid #dce5d9;
+            border-radius: 25px;
+        }
+
+        .cart-link:hover {
+            background: #eef3eb;
+        }
+
+        .no-results {
+            display: none;
+            text-align: center;
+            color: #777;
+            grid-column: 1 / -1;
+        }
+
+        /* Owner Login Link */
+        .owner-link {
+            color: #52745a;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 9px 13px;
+            border: 1px solid #dce5d9;
+            border-radius: 22px;
+            transition: .3s;
+        }
+
+        .owner-link:hover {
+            background: #52745a;
+            color: white;
+        }
+
+        .error-message {
+            color: #c0392b;
+            margin-top: 15px;
+            text-align: center;
+        }
+
+        @media (max-width: 600px) {
+            .shop-section .flower-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .owner-link {
+                display: inline-block;
+                margin: 8px 0;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<header class="navbar">
+
+    <a href="#home" class="logo">
+        Bloom<span>AI.</span>
+    </a>
+
+    <nav>
+        <a href="#home">Home</a>
+        <a href="#shop">Flower Shop</a>
+        <a href="#recognition">AI Recognition</a>
+        <a href="#about">About</a>
+        <a href="{{ url_for('admin_login') }}" class="owner-link">
+            Owner Login
+        </a>
+    </nav>
+
+    <a href="{{ url_for('cart') }}" class="cart-link">
+        🛒 Cart (<span id="cartCount">0</span>)
+    </a>
+
+</header>
+
+
+<main>
+
+<!-- HERO -->
+<section class="hero" id="home">
+
+    <div class="hero-content">
+
+        <span class="eyebrow">SMART FLOWER EXPERIENCE</span>
+
+        <h1>
+            Discover the world of flowers with
+            <span>AI.</span>
+        </h1>
+
+        <p>
+            Explore beautiful flowers, discover their stories,
+            and use artificial intelligence to recognize flowers
+            from your own images.
+        </p>
+
+        <div class="hero-actions">
+
+            <a href="#shop" class="button button-primary">
+                Explore Flowers
+            </a>
+
+            <a href="#recognition" class="button button-light">
+                Try AI Recognition
+            </a>
+
+        </div>
+
+        <div class="hero-note">
+            <span class="note-dot"></span>
+            Discover. Recognize. Enjoy.
+        </div>
+
+    </div>
+
+    <div class="hero-image">
+
+        <img
+            src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=1000"
+            alt="Beautiful flower arrangement">
+
+        <div class="image-label">
+            <span>✿</span>
+            <div>
+                <strong>Nature meets technology</strong>
+                <small>Your smart flower experience</small>
+            </div>
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- FEATURES -->
+<section class="features">
+
+    <div class="feature-item">
+        <span class="feature-icon">✿</span>
+        <div>
+            <h3>Explore Flowers</h3>
+            <p>Discover different flower types.</p>
+        </div>
+    </div>
+
+    <div class="feature-item">
+        <span class="feature-icon">✧</span>
+        <div>
+            <h3>AI Recognition</h3>
+            <p>Identify flowers using AI.</p>
+        </div>
+    </div>
+
+    <div class="feature-item">
+        <span class="feature-icon">♡</span>
+        <div>
+            <h3>Flower Care</h3>
+            <p>Learn how to care for flowers.</p>
+        </div>
+    </div>
+
+</section>
+
+
+<!-- FLOWER SHOP -->
+<section class="section shop-section" id="shop">
+
+    <div class="section-heading">
+        <div>
+            <span class="eyebrow">OUR COLLECTION</span>
+            <h2>Explore beautiful flowers</h2>
+            <p>Discover six flower categories from our AI collection.</p>
+        </div>
+    </div>
+
+    <div class="shop-tools">
+
+        <input
+            type="text"
+            id="flowerSearch"
+            class="shop-search"
+            placeholder="Search for a flower..."
+            oninput="filterFlowers()">
+
+        <button class="shop-filter active"
+                onclick="setCategory('all', this)">All</button>
+
+        <button class="shop-filter"
+                onclick="setCategory('iris', this)">Iris</button>
+
+        <button class="shop-filter"
+                onclick="setCategory('rose', this)">Rose</button>
+
+        <button class="shop-filter"
+                onclick="setCategory('sunflower', this)">Sunflower</button>
+
+        <button class="shop-filter"
+                onclick="setCategory('tulip', this)">Tulip</button>
+
+    </div>
+
+
+    <div class="flower-grid" id="flowerGrid">
+
+        <article class="flower-card" data-category="iris">
+            <img
+                src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=700"
+                alt="Iris Setosa">
+
+            <div class="flower-card-info">
+                <h3>Iris Setosa</h3>
+                <p>A beautiful small flower with delicate petals.</p>
+                <span class="flower-tag">Iris Collection</span>
+                <div class="flower-price">OMR 3.000</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Iris Setosa', 3.000)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+
+        <article class="flower-card" data-category="iris">
+            <img
+                src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=700"
+                alt="Iris Versicolor">
+
+            <div class="flower-card-info">
+                <h3>Iris Versicolor</h3>
+                <p>An elegant iris flower with colorful petals.</p>
+                <span class="flower-tag">Iris Collection</span>
+                <div class="flower-price">OMR 3.500</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Iris Versicolor', 3.500)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+
+        <article class="flower-card" data-category="iris">
+            <img
+                src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=700"
+                alt="Iris Virginica">
+
+            <div class="flower-card-info">
+                <h3>Iris Virginica</h3>
+                <p>A tall iris flower with attractive petals.</p>
+                <span class="flower-tag">Iris Collection</span>
+                <div class="flower-price">OMR 4.000</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Iris Virginica', 4.000)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+
+        <article class="flower-card" data-category="rose">
+            <img
+                src="https://images.unsplash.com/photo-1496062031456-07b8f162a322?w=700"
+                alt="Rose">
+
+            <div class="flower-card-info">
+                <h3>Rose</h3>
+                <p>A timeless flower that expresses love and beauty.</p>
+                <span class="flower-tag">Popular Flower</span>
+                <div class="flower-price">OMR 5.000</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Rose', 5.000)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+
+        <article class="flower-card" data-category="sunflower">
+            <img
+                src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700"
+                alt="Sunflower">
+
+            <div class="flower-card-info">
+                <h3>Sunflower</h3>
+                <p>A bright flower full of warmth and happiness.</p>
+                <span class="flower-tag">Bright Flower</span>
+                <div class="flower-price">OMR 2.500</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Sunflower', 2.500)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+
+        <article class="flower-card" data-category="tulip">
+            <img
+                src="https://images.unsplash.com/photo-1520763185298-1b434c919102?w=700"
+                alt="Tulip">
+
+            <div class="flower-card-info">
+                <h3>Tulip</h3>
+                <p>An elegant spring flower with beautiful petals.</p>
+                <span class="flower-tag">Spring Flower</span>
+                <div class="flower-price">OMR 4.500</div>
+
+                <button class="shop-add-button"
+                        onclick="addToCart('Tulip', 4.500)">
+                    Add to Cart
+                </button>
+            </div>
+        </article>
+
+        <p class="no-results" id="noResults">
+            No flowers found. Try another search.
+        </p>
+
+    </div>
+
+    <p class="shop-cart-message" id="cartMessage">
+        Your cart:
+        <span class="shop-count" id="cartCountMessage">0</span> items
+    </p>
+
+</section>
+
+
+<!-- AI RECOGNITION -->
+<section class="ai-section" id="recognition">
+
+    <div class="ai-container">
+
+        <div class="ai-text">
+
+            <span class="eyebrow">
+                POWERED BY ARTIFICIAL INTELLIGENCE
+            </span>
+
+            <h2>Meet your smart flower recognition assistant.</h2>
+
+            <p>
+                Upload a flower image and let Bloom AI analyze it.
+                Discover the predicted flower name and the model's
+                confidence score.
+            </p>
+
+            <ul class="ai-benefits">
+                <li>✓ Recognizes 6 flower categories</li>
+                <li>✓ Displays prediction confidence</li>
+                <li>✓ Provides flower information</li>
+            </ul>
+
+        </div>
+
+
+        <div class="upload-card">
+
+            <div class="upload-card-heading">
+                <span class="upload-symbol">✧</span>
+                <h3>AI Flower Recognition</h3>
+                <p>Upload an image to identify your flower.</p>
+            </div>
+
+            <form action="{{ url_for('predict') }}"
+                  method="POST"
+                  enctype="multipart/form-data">
+
+                <label for="flowerInput" class="upload-area">
+                    <span class="upload-icon">↑</span>
+                    <strong>Choose a flower image</strong>
+                    <small>JPG, JPEG or PNG · Maximum 10 MB</small>
+                    <span class="choose-file">Browse image</span>
+                </label>
+
+                <input
+                    type="file"
+                    id="flowerInput"
+                    name="flower_image"
+                    accept=".jpg,.jpeg,.png"
+                    required
+                    hidden
+                    onchange="previewImage(event)">
+
+                <div class="preview" id="preview">
+                    <img id="previewImg" src="" alt="Selected flower">
+                    <p id="fileName"></p>
+                </div>
+
+                <button type="submit"
+                        class="button button-primary analyze-button">
+                    ✧ Analyze with AI
+                </button>
+
+            </form>
+
+            {% if error %}
+                <p class="error-message">{{ error }}</p>
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ABOUT -->
+<section class="section about-section" id="about">
+
+    <span class="eyebrow">ABOUT BLOOM AI</span>
+
+    <h2>Where flowers meet innovation.</h2>
+
+    <p>
+        Bloom AI combines a flower shop experience with artificial
+        intelligence. Our goal is to make exploring and recognizing
+        flowers simple, enjoyable and smart.
+    </p>
+
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+
+    <a href="#home" class="logo">
+        Bloom<span>AI.</span>
+    </a>
+
+    <p>Smart Flower Shop Assistant · © 2026 Bloom AI</p>
+
+</footer>
+
+
+<!-- JAVASCRIPT -->
+<script>
+
+    let selectedCategory = "all";
+
+
+    // Read cart from local storage
+    function getCart() {
+        try {
+            return JSON.parse(localStorage.getItem("bloomCart")) || [];
+        } catch (error) {
+            return [];
+        }
+    }
+
+
+    // Save cart
+    function saveCart(cart) {
+        localStorage.setItem("bloomCart", JSON.stringify(cart));
+        updateCartCount();
+    }
+
+
+    // Update cart counter
+    function updateCartCount() {
+        const cart = getCart();
+
+        const totalItems = cart.reduce(
+            (total, item) => total + (Number(item.quantity) || 0),
+            0
+        );
+
+        document.getElementById("cartCount").textContent = totalItems;
+        document.getElementById("cartCountMessage").textContent = totalItems;
+    }
+
+
+    // Add flower to cart
+    function addToCart(flowerName, flowerPrice) {
+
+        const cart = getCart();
+
+        const existingFlower = cart.find(
+            item => item.name === flowerName
+        );
+
+        if (existingFlower) {
+            existingFlower.quantity += 1;
+        } else {
+            cart.push({
+                name: flowerName,
+                price: flowerPrice,
+                quantity: 1
+            });
+        }
+
+        saveCart(cart);
+
+        document.getElementById("cartMessage").textContent =
+            flowerName + " added to your cart! 🌸";
+    }
+
+
+    // Search and category filters
+    function setCategory(category, button) {
+
+        selectedCategory = category;
+
+        document.querySelectorAll(".shop-filter")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+
+        filterFlowers();
+    }
+
+
+    function filterFlowers() {
+
+        const search = document
+            .getElementById("flowerSearch")
+            .value.toLowerCase();
+
+        const cards = document.querySelectorAll(".flower-card");
+
+        let visibleCount = 0;
+
+        cards.forEach(card => {
+
+            const name = card.querySelector("h3").textContent.toLowerCase();
+            const category = card.dataset.category;
+
+            const matchesSearch = name.includes(search);
+
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category === selectedCategory;
+
+            const show = matchesSearch && matchesCategory;
+
+            card.style.display = show ? "block" : "none";
+
+            if (show) {
+                visibleCount++;
+            }
+
+        });
+
+        document.getElementById("noResults").style.display =
+            visibleCount === 0 ? "block" : "none";
+    }
+
+
+    // Image preview
+    function previewImage(event) {
+
+        const file = event.target.files[0];
+
+        if (!file) {
+            return;
+        }
+
+        const preview = document.getElementById("preview");
+        const previewImg = document.getElementById("previewImg");
+        const fileName = document.getElementById("fileName");
+
+        previewImg.src = URL.createObjectURL(file);
+        fileName.textContent = file.name;
+
+        preview.style.display = "block";
+    }
+
+
+    // Initialize cart counter
+    updateCartCount();
+
+
+    // Scroll to recognition if there is an error
+    {% if error %}
+    window.addEventListener("DOMContentLoaded", function() {
+        document.getElementById("recognition").scrollIntoView({
+            behavior: "smooth"
+        });
+    });
+    {% endif %}
+
+</script>
+
+</body>
+</html>
+

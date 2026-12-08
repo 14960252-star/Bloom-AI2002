@@ -1,0 +1,272 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flower Shop | Bloom AI</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .shop-container {
+            max-width: 1200px;
+            margin: auto;
+            padding: 45px 25px;
+        }
+
+        .shop-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .shop-heading h1 {
+            font-size: 38px;
+            color: #52745a;
+        }
+
+        .shop-heading p {
+            color: #777;
+        }
+
+        .shop-search {
+            display: block;
+            width: min(500px, 100%);
+            margin: 25px auto;
+            padding: 14px 18px;
+            border: 1px solid #dce5d9;
+            border-radius: 30px;
+            font-size: 15px;
+            outline: none;
+        }
+
+        .shop-filters {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 35px;
+        }
+
+        .shop-filters button {
+            border: 1px solid #dce5d9;
+            background: white;
+            color: #52745a;
+            padding: 10px 22px;
+            border-radius: 25px;
+            cursor: pointer;
+        }
+
+        .shop-filters button.active,
+        .shop-filters button:hover {
+            background: #52745a;
+            color: white;
+        }
+
+        .flower-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 25px;
+        }
+
+        .flower-card {
+            background: white;
+            border-radius: 18px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.06);
+            transition: 0.3s;
+        }
+
+        .flower-card:hover {
+            transform: translateY(-6px);
+        }
+
+        .flower-card img {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+        }
+
+        .flower-info {
+            padding: 18px;
+        }
+
+        .flower-info h3 {
+            color: #52745a;
+            margin-bottom: 8px;
+        }
+
+        .flower-info p {
+            color: #777;
+            font-size: 14px;
+            min-height: 42px;
+        }
+
+        .flower-price {
+            font-weight: bold;
+            color: #9370a0;
+            font-size: 19px;
+            margin: 12px 0;
+        }
+
+        .cart-button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 25px;
+            background: #52745a;
+            color: white;
+            cursor: pointer;
+        }
+
+        .cart-button:hover {
+            background: #405d47;
+        }
+
+        .no-results {
+            text-align: center;
+            color: #777;
+            display: none;
+            grid-column: 1 / -1;
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="shop-container">
+
+    <div class="shop-heading">
+        <h1>Our Flower Collection 🌸</h1>
+        <p>Discover beautiful flowers and bring nature into your life.</p>
+        <input
+            type="text"
+            class="shop-search"
+            id="flowerSearch"
+            placeholder="Search for a flower..."
+            oninput="searchFlowers()">
+    </div>
+
+    <div class="shop-filters">
+        <button class="active" onclick="filterFlowers('all', this)">All Flowers</button>
+        <button onclick="filterFlowers('iris', this)">Iris</button>
+        <button onclick="filterFlowers('rose', this)">Roses</button>
+        <button onclick="filterFlowers('sunflower', this)">Sunflowers</button>
+        <button onclick="filterFlowers('tulip', this)">Tulips</button>
+    </div>
+
+    <div class="flower-grid" id="flowerGrid">
+
+        <div class="flower-card" data-category="iris">
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600" alt="Iris flower">
+            <div class="flower-info">
+                <h3>Iris Setosa</h3>
+                <p>Beautiful and delicate iris flower.</p>
+                <div class="flower-price">$8.00</div>
+                <button class="cart-button" onclick="addToCart('Iris Setosa')">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="flower-card" data-category="iris">
+            <img src="https://images.unsplash.com/photo-1494972308805-463bc619d34e?w=600" alt="Iris flower">
+            <div class="flower-info">
+                <h3>Iris Versicolor</h3>
+                <p>A colorful flower with elegant petals.</p>
+                <div class="flower-price">$9.00</div>
+                <button class="cart-button" onclick="addToCart('Iris Versicolor')">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="flower-card" data-category="iris">
+            <img src="https://images.unsplash.com/photo-1518895949257-7621c3c786d7?w=600" alt="Iris flower">
+            <div class="flower-info">
+                <h3>Iris Virginica</h3>
+                <p>A lovely iris variety with graceful petals.</p>
+                <div class="flower-price">$10.00</div>
+                <button class="cart-button" onclick="addToCart('Iris Virginica')">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="flower-card" data-category="rose">
+            <img src="https://images.unsplash.com/photo-1496062031456-07b8f162a322?w=600" alt="Rose">
+            <div class="flower-info">
+                <h3>Rose</h3>
+                <p>A timeless flower that expresses love.</p>
+                <div class="flower-price">$12.00</div>
+                <button class="cart-button" onclick="addToCart('Rose')">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="flower-card" data-category="sunflower">
+            <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=600" alt="Sunflower">
+            <div class="flower-info">
+                <h3>Sunflower</h3>
+                <p>A bright flower full of warmth and happiness.</p>
+                <div class="flower-price">$7.00</div>
+                <button class="cart-button" onclick="addToCart('Sunflower')">Add to Cart</button>
+            </div>
+        </div>
+
+        <div class="flower-card" data-category="tulip">
+            <img src="https://images.unsplash.com/photo-1490750967868-88aa4486c946?w=600" alt="Tulip">
+            <div class="flower-info">
+                <h3>Tulip</h3>
+                <p>An elegant flower with simple, beautiful petals.</p>
+                <div class="flower-price">$11.00</div>
+                <button class="cart-button" onclick="addToCart('Tulip')">Add to Cart</button>
+            </div>
+        </div>
+
+        <p class="no-results" id="noResults">No flowers found.</p>
+
+    </div>
+
+</div>
+
+<script>
+    let selectedCategory = "all";
+
+    function filterFlowers(category, button) {
+        selectedCategory = category;
+
+        document.querySelectorAll(".shop-filters button")
+            .forEach(btn => btn.classList.remove("active"));
+
+        button.classList.add("active");
+        searchFlowers();
+    }
+
+    function searchFlowers() {
+        const search = document.getElementById("flowerSearch")
+            .value.toLowerCase();
+
+        const cards = document.querySelectorAll(".flower-card");
+        let visible = 0;
+
+        cards.forEach(card => {
+            const name = card.querySelector("h3").textContent.toLowerCase();
+            const category = card.dataset.category;
+
+            const matchesSearch = name.includes(search);
+            const matchesCategory =
+                selectedCategory === "all" ||
+                category === selectedCategory;
+
+            card.style.display =
+                matchesSearch && matchesCategory ? "block" : "none";
+
+            if (matchesSearch && matchesCategory) visible++;
+        });
+
+        document.getElementById("noResults").style.display =
+            visible === 0 ? "block" : "none";
+    }
+
+    function addToCart(flowerName) {
+        alert(flowerName + " added to cart! 🌸");
+    }
+</script>
+
+</body>
+</html>

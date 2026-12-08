@@ -1,0 +1,12 @@
+.venv/
+venv/
+.idea/
+__pycache__/
+*.pyc
+.env
+orders.json
+.DS_Store
+
+
+flower_shop_web/static/uploads/*
+!flower_shop_web/static/uploads/.gitkeep

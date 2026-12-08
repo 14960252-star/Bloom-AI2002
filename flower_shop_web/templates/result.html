@@ -1,0 +1,231 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Flower Analysis Result | Bloom AI</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 30px 15px;
+            font-family: Arial, sans-serif;
+            background: #f4f8f2;
+            color: #405746;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 30px auto;
+            padding: 35px;
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.07);
+            text-align: center;
+        }
+
+        .logo {
+            color: #52745a;
+            font-size: 18px;
+            font-weight: bold;
+            letter-spacing: 2px;
+        }
+
+        h1 {
+            color: #52745a;
+            margin: 20px 0 8px;
+        }
+
+        .subtitle {
+            color: #87968a;
+            margin-bottom: 25px;
+        }
+
+        .flower-image {
+            width: 280px;
+            height: 260px;
+            max-width: 100%;
+            object-fit: cover;
+            border-radius: 18px;
+            margin: 10px auto 20px;
+        }
+
+        .result-card {
+            background: #f1f6ef;
+            border-radius: 18px;
+            padding: 22px;
+            margin: 15px 0 25px;
+        }
+
+        .flower-name {
+            font-size: 29px;
+            font-weight: bold;
+            color: #52745a;
+            margin: 8px 0;
+        }
+
+        .confidence {
+            color: #718776;
+            font-size: 18px;
+        }
+
+        .info-section {
+            text-align: left;
+            margin-top: 30px;
+        }
+
+        .info-section h2 {
+            color: #52745a;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .info-card {
+            background: #faf8f6;
+            border-left: 5px solid #91a98e;
+            padding: 18px;
+            margin-bottom: 14px;
+            border-radius: 12px;
+        }
+
+        .info-card h3 {
+            color: #52745a;
+            margin: 0 0 9px;
+            font-size: 17px;
+        }
+
+        .info-card p {
+            color: #69796c;
+            line-height: 1.7;
+            margin: 0;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-top: 30px;
+        }
+
+        .buttons a {
+            text-decoration: none;
+            padding: 14px 23px;
+            border-radius: 30px;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+
+        .home {
+            background: #52745a;
+            color: white;
+        }
+
+        .again {
+            background: #f5dfe5;
+            color: #795b65;
+        }
+
+        .buttons a:hover {
+            transform: translateY(-3px);
+            opacity: 0.9;
+        }
+
+        footer {
+            margin-top: 30px;
+            color: #a0aaa0;
+            font-size: 13px;
+        }
+
+        @media (max-width: 600px) {
+            .container {
+                padding: 22px 17px;
+            }
+
+            .flower-name {
+                font-size: 23px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="logo">🌿 BLOOM AI</div>
+
+    <h1>Flower Analysis Result</h1>
+
+    <p class="subtitle">
+        Your flower has been successfully analyzed by Artificial Intelligence.
+    </p>
+
+    <img
+        src="{{ url_for('static', filename='uploads/' + image_file) }}"
+        class="flower-image"
+        alt="Uploaded flower"
+    >
+
+    <div class="result-card">
+
+        <p>Predicted Flower</p>
+
+        <div class="flower-name">
+            {{ flower_name }}
+        </div>
+
+        <div class="confidence">
+            AI Confidence: {{ confidence }}%
+        </div>
+
+    </div>
+
+    <div class="info-section">
+
+        <h2>🌸 Flower Information</h2>
+
+        <div class="info-card">
+            <h3>About This Flower</h3>
+            <p>{{ flower_info.description }}</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🎨 Flower Colors</h3>
+            <p>{{ flower_info.color }}</p>
+        </div>
+
+        <div class="info-card">
+            <h3>🌱 How to Care for It</h3>
+            <p>{{ flower_info.care }}</p>
+        </div>
+
+    </div>
+
+    <div class="buttons">
+
+        <a href="/" class="home">
+            ← Back to Home
+        </a>
+
+        <a href="/#ai" class="again">
+            Analyze Another Flower
+        </a>
+
+    </div>
+
+    <footer>
+        Bloom AI - Smart Flower Recognition System
+    </footer>
+
+</div>
+
+</body>
+</html>
+

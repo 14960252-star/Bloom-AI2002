@@ -1,0 +1,253 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bloom AI | Order Details</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8f4;
+            color: #344438;
+            padding: 35px 20px;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        h1, h2 {
+            color: #52745a;
+        }
+
+        .back-button {
+            background: #52745a;
+            color: white;
+            padding: 11px 18px;
+            border-radius: 7px;
+            text-decoration: none;
+        }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 14px;
+            margin-bottom: 22px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.04);
+        }
+
+        .card h2 {
+            margin-bottom: 20px;
+            font-size: 21px;
+        }
+
+        .info-row {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 13px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .info-row:last-child {
+            border-bottom: none;
+        }
+
+        .info-row span:first-child {
+            color: #888;
+        }
+
+        .info-row span:last-child {
+            font-weight: bold;
+            text-align: right;
+            overflow-wrap: anywhere;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 500px;
+        }
+
+        th, td {
+            padding: 15px 10px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+
+        th {
+            background: #f8faf7;
+            color: #777;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        .total {
+            text-align: right;
+            font-size: 23px;
+            font-weight: bold;
+            color: #52745a;
+            margin-top: 22px;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            margin-top: 30px;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 20px 12px;
+            }
+
+            .card {
+                padding: 18px;
+            }
+
+            .info-row {
+                flex-direction: column;
+                gap: 6px;
+            }
+
+            .info-row span:last-child {
+                text-align: left;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+   <div class="header">
+    <div>
+        <h1>🌷 Order Details</h1>
+        <p>Bloom AI Management</p>
+    </div>
+
+    <div class="header-buttons">
+        <a href="{{ url_for('admin') }}" class="back-button">
+            ← Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('home') }}" class="home-button">
+            🏠 Back to Home
+        </a>
+    </div>
+</div>
+
+    <div class="card">
+
+        <h2>Order Information</h2>
+
+        <div class="info-row">
+            <span>Order ID</span>
+            <span>{{ order["order_id"] }}</span>
+        </div>
+
+        <div class="info-row">
+            <span>Order Date</span>
+            <span>{{ order.get("created_at", "Not available") }}</span>
+        </div>
+
+        <div class="info-row">
+            <span>Order Status</span>
+            <span>Received</span>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Customer Information</h2>
+
+        <div class="info-row">
+            <span>Customer Name</span>
+            <span>{{ order["customer"]["name"] }}</span>
+        </div>
+
+        <div class="info-row">
+            <span>Phone Number</span>
+            <span>{{ order["customer"]["phone"] }}</span>
+        </div>
+
+        <div class="info-row">
+            <span>Delivery Address</span>
+            <span>{{ order["customer"]["address"] }}</span>
+        </div>
+
+    </div>
+
+    <div class="card">
+
+        <h2>Ordered Flowers 🌸</h2>
+
+        <div class="table-wrapper">
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Flower</th>
+                        <th>Price</th>
+                        <th>Quantity</th>
+                        <th>Subtotal</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for item in order["items"] %}
+                    <tr>
+                        <td>{{ item["name"] }}</td>
+
+                        <td>
+                            OMR {{ "%.3f"|format(item["price"]|float) }}
+                        </td>
+
+                        <td>{{ item["quantity"] }}</td>
+
+                        <td>
+                            OMR {{ "%.3f"|format(item["subtotal"]|float) }}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+        </div>
+
+        <div class="total">
+            Total: OMR {{ "%.3f"|format(order["total"]|float) }}
+        </div>
+
+    </div>
+
+    <div class="footer">
+        Bloom AI © 2026 | Smart Flower Shop
+    </div>
+
+</div>
+
+</body>
+</html>

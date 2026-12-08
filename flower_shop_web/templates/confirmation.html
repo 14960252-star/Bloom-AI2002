@@ -1,0 +1,263 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Bloom AI | Order Confirmation</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background: #f5f8f4;
+            color: #344438;
+            padding: 40px 20px;
+        }
+
+        .container {
+            max-width: 750px;
+            margin: auto;
+        }
+
+        .confirmation-box {
+            background: white;
+            padding: 35px;
+            border-radius: 18px;
+            box-shadow: 0 5px 25px rgba(0,0,0,0.07);
+        }
+
+        .success-icon {
+            width: 85px;
+            height: 85px;
+            background: #e6f2e8;
+            color: #52745a;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 42px;
+            margin: 0 auto 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #52745a;
+            margin-bottom: 12px;
+        }
+
+        .message {
+            text-align: center;
+            color: #888;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+
+        .order-number {
+            background: #f2f7f1;
+            padding: 18px;
+            border-radius: 10px;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+
+        .order-number span {
+            display: block;
+            color: #777;
+            margin-bottom: 8px;
+        }
+
+        .order-number strong {
+            color: #52745a;
+            font-size: 20px;
+            overflow-wrap: anywhere;
+        }
+
+        h2 {
+            color: #52745a;
+            font-size: 20px;
+            margin: 25px 0 15px;
+        }
+
+        .info {
+            background: #fafbf9;
+            padding: 16px;
+            border-radius: 10px;
+            line-height: 2;
+            overflow-wrap: anywhere;
+        }
+
+        .info p {
+            border-bottom: 1px solid #eee;
+            padding: 5px 0;
+        }
+
+        .info p:last-child {
+            border-bottom: none;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            padding: 14px 5px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .item-name {
+            font-weight: bold;
+        }
+
+        .item-quantity {
+            color: #888;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .item-price {
+            color: #52745a;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .total {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            padding: 18px;
+            background: #f2f7f1;
+            border-radius: 10px;
+            font-size: 21px;
+            font-weight: bold;
+        }
+
+        .total strong {
+            color: #52745a;
+        }
+
+        .home-button {
+            display: block;
+            text-align: center;
+            background: #52745a;
+            color: white;
+            text-decoration: none;
+            padding: 15px;
+            border-radius: 9px;
+            margin-top: 30px;
+            transition: 0.3s;
+        }
+
+        .home-button:hover {
+            background: #405c47;
+        }
+
+        .footer {
+            text-align: center;
+            color: #999;
+            font-size: 13px;
+            margin-top: 25px;
+        }
+
+        @media (max-width: 500px) {
+            .confirmation-box {
+                padding: 22px;
+            }
+
+            .item {
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="confirmation-box">
+
+        <div class="success-icon">✓</div>
+
+        <h1>Order Confirmed!</h1>
+
+        <p class="message">
+            Thank you for choosing Bloom AI.
+            Your flower order has been successfully placed.
+            We appreciate your trust! 🌷
+        </p>
+
+        <div class="order-number">
+            <span>Your Order Number</span>
+            <strong>{{ order["order_id"] }}</strong>
+        </div>
+
+        <h2>Customer Information</h2>
+
+        <div class="info">
+            <p>
+                <strong>Name:</strong>
+                {{ order["customer"]["name"] }}
+            </p>
+
+            <p>
+                <strong>Phone:</strong>
+                {{ order["customer"]["phone"] }}
+            </p>
+
+            <p>
+                <strong>Address:</strong>
+                {{ order["customer"]["address"] }}
+            </p>
+        </div>
+
+        <h2>Order Details</h2>
+
+        {% for item in order["items"] %}
+
+        <div class="item">
+
+            <div>
+                <div class="item-name">
+                    {{ item["name"] }}
+                </div>
+
+                <div class="item-quantity">
+                    Quantity: {{ item["quantity"] }}
+                </div>
+            </div>
+
+            <div class="item-price">
+                OMR {{ "%.3f"|format(item["subtotal"]|float) }}
+            </div>
+
+        </div>
+
+        {% endfor %}
+
+        <div class="total">
+            <span>Total Amount</span>
+            <strong>
+                OMR {{ "%.3f"|format(order["total"]|float) }}
+            </strong>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="home-button">
+            Back to Home 🌸
+        </a>
+
+        <p class="footer">
+            Bloom AI | Smart Flower Shop
+        </p>
+
+    </div>
+
+</div>
+
+</body>
+</html>
